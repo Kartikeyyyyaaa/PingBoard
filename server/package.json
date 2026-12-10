@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
