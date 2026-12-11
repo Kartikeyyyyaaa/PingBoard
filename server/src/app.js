@@ -5,8 +5,14 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import authRouter from "./routes/authRoutes.js";
+import monitorRouter from "./routes/monitorRoutes.js";
+import reportRouter from "./routes/reportRoutes.js";
 
-export function createApp({ authRoutes = authRouter } = {}) {
+export function createApp({
+  authRoutes = authRouter,
+  monitorRoutes = monitorRouter,
+  reportRoutes = reportRouter,
+} = {}) {
   const app = express();
 
   app.use(helmet());
@@ -21,6 +27,8 @@ export function createApp({ authRoutes = authRouter } = {}) {
     res.status(200).json({ status: "ok" });
   });
   app.use("/api/auth", authRoutes);
+  app.use("/api/monitors", monitorRoutes);
+  app.use("/api", reportRoutes);
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Not found" } });
   });
