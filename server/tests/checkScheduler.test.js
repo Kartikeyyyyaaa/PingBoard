@@ -77,6 +77,12 @@ describe("scheduler", () => {
       "$intervalSeconds",
       1000,
     ]);
+    expect(updateCalls[0][2]).toMatchObject({
+      new: true,
+      returnDocument: "after",
+      updatePipeline: true,
+      sort: { nextCheckAt: 1 },
+    });
     expect(checkMonitor).toHaveBeenCalledWith(monitor);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe("fulfilled");

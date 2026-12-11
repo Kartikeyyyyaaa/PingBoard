@@ -8,6 +8,25 @@ import authRouter from "./routes/authRoutes.js";
 import monitorRouter from "./routes/monitorRoutes.js";
 import reportRouter from "./routes/reportRoutes.js";
 
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    let normalizedOrigin;
+    try {
+      normalizedOrigin = new URL(origin).origin;
+    } catch {
+      return callback(null, false);
+    }
+    return callback(
+      null,
+      env.CLIENT_ORIGINS.includes(normalizedOrigin) ? normalizedOrigin : false,
+    );
+  },
+  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  optionsSuccessStatus: 204,
+};
+
 export function createApp({
   authRoutes = authRouter,
   monitorRoutes = monitorRouter,
@@ -16,10 +35,8 @@ export function createApp({
   const app = express();
 
   app.use(helmet());
-  app.use(cors({
-    origin: env.CLIENT_URL,
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }));
+  app.use(cors(corsOptions));
+  app.options(/.*/, cors(corsOptions));
   app.use(express.json({ limit: "16kb" }));
   app.use("/api", rateLimit({ windowMs: 60_000, limit: 100 }));
 

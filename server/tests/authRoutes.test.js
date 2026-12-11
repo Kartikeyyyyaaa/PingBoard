@@ -137,6 +137,19 @@ describe("auth API", () => {
     expect(response.body).toEqual({ status: "ok" });
   });
 
+  it("allows localhost auth preflight with Authorization and JSON headers", async () => {
+    const response = await request(app)
+      .options("/api/auth/register")
+      .set("Origin", "http://localhost:5173/")
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "authorization,content-type");
+
+    expect(response.status).toBe(204);
+    expect(response.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+    expect(response.headers["access-control-allow-methods"]).toContain("POST");
+    expect(response.headers["access-control-allow-headers"]).toContain("Authorization");
+  });
+
   it("returns a JSON 404 for unknown routes", async () => {
     const response = await request(app).get("/api/not-a-route");
     expect(response.status).toBe(404);

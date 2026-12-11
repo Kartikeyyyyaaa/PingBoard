@@ -21,7 +21,12 @@ export async function runDueChecks({
           },
         },
       }],
-      { new: true, sort: { nextCheckAt: 1 } },
+      {
+        new: true,
+        returnDocument: "after",
+        updatePipeline: true,
+        sort: { nextCheckAt: 1 },
+      },
     );
     if (!monitor) break;
     claims.push(checkService.checkMonitor(monitor));

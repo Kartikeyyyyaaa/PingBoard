@@ -8,11 +8,12 @@ describe("environment configuration", () => {
       NODE_ENV: "test",
       MONGO_URI: "mongodb://localhost:27017/pingboard",
       JWT_SECRET: "a-valid-secret-value-at-least-32-characters",
-      CLIENT_URL: "https://pingboard.example",
+      CLIENT_ORIGIN: "https://pingboard.example/",
       MONITOR_CAP_PER_USER: "20",
     })).toMatchObject({
       PORT: 5000,
       MONITOR_CAP_PER_USER: 20,
+      CLIENT_ORIGINS: ["https://pingboard.example"],
       NODE_ENV: "test",
     });
   });
@@ -23,8 +24,32 @@ describe("environment configuration", () => {
       PORT: "not-a-port",
       MONGO_URI: "mongodb://localhost",
       JWT_SECRET: "short",
-      CLIENT_URL: "not-a-url",
+      CLIENT_ORIGIN: "not-a-url",
       MONITOR_CAP_PER_USER: "0",
     })).toThrow("Invalid environment configuration");
+  });
+
+  it("defaults and normalizes a comma-separated origin allowlist", () => {
+    const config = loadEnv({
+      PORT: "5000",
+      NODE_ENV: "development",
+      MONGO_URI: "mongodb://localhost:27017/pingboard",
+      JWT_SECRET: "a-valid-secret-value-at-least-32-characters",
+      MONITOR_CAP_PER_USER: "20",
+      CLIENT_ORIGIN: "http://localhost:5173/, https://pingboard.example/",
+    });
+    expect(config.CLIENT_ORIGINS).toEqual([
+      "http://localhost:5173",
+      "https://pingboard.example",
+    ]);
+
+    const defaultConfig = loadEnv({
+      PORT: "5000",
+      NODE_ENV: "development",
+      MONGO_URI: "mongodb://localhost:27017/pingboard",
+      JWT_SECRET: "a-valid-secret-value-at-least-32-characters",
+      MONITOR_CAP_PER_USER: "20",
+    });
+    expect(defaultConfig.CLIENT_ORIGINS).toEqual(["http://localhost:5173"]);
   });
 });
